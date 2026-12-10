@@ -121,6 +121,14 @@ if [[ "$GOOS" == "windows" ]]; then
   chmod -R u+w "$MQ_TUN_WORK/sing-tun"
   python3 mq_tun_patch.py "$MQ_TUN_WORK/sing-tun"
   go mod edit -replace="github.com/sagernet/sing-tun@$MQ_TUN_VERSION=$MQ_TUN_WORK/sing-tun" "$MQ_TUN_WORK/go.mod"
+  go mod download "${BUILD_FLAGS[@]}" github.com/sagernet/sing-box
+  MQ_BOX_VERSION=$(go list "${BUILD_FLAGS[@]}" -m -f '{{.Version}}' github.com/sagernet/sing-box)
+  MQ_BOX_DIR=$(go list "${BUILD_FLAGS[@]}" -m -f '{{.Dir}}' github.com/sagernet/sing-box)
+  test -n "$MQ_BOX_DIR"
+  cp -R "$MQ_BOX_DIR" "$MQ_TUN_WORK/sing-box"
+  chmod -R u+w "$MQ_TUN_WORK/sing-box"
+  python3 mq_box_patch.py "$MQ_TUN_WORK/sing-box"
+  go mod edit -replace="github.com/sagernet/sing-box@$MQ_BOX_VERSION=$MQ_TUN_WORK/sing-box" "$MQ_TUN_WORK/go.mod"
 fi
 # tlsdemote256ecc=0: Go 1.27.5 moved the default TLS key share from X25519 to P-384; keep the ClientHello unchanged
 $GOCMD build -v "${BUILD_FLAGS[@]}" -o $DEST -trimpath -ldflags "-w -s -X 'github.com/sagernet/sing-box/constant.Version=${VERSION_SINGBOX}' -X 'runtime.godebugDefault=multipathtcp=0,tlsdemote256ecc=0' -checklinkname=0" -tags "$TAGS"

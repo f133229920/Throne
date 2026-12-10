@@ -37,6 +37,58 @@ func mqTunMetric(name string) uint32 {
     return 0
 }
 """
+    w = replace_once(w, "type NativeTun struct {", "type NativeTun struct {\n\tmqMu sync.Mutex\n\tmqPackets [][]byte\n\tmqReply func([]byte) (bool, error)")
+    w = replace_once(w, "\treturn nativeTun, nil\n}", "\tif mqSecondaryTun(options.Name) {\n\t\tmqActiveTun.Store(nativeTun)\n\t}\n\treturn nativeTun, nil\n}")
+    w = replace_once(w, "func (t *NativeTun) receiveInto(buffer []byte) (int, error) {\n\tt.running.Add(1)\n\tdefer t.running.Done()", "func (t *NativeTun) receiveInto(buffer []byte) (int, error) {\n\tt.running.Add(1)\n\tdefer t.running.Done()\n\tif n := t.mqReceive(buffer); n != 0 { return n, nil }")
+    w = replace_once(w, "\tpacket, errno := t.session.AllocateSendPacket(packetSize)", "\tif handled, err := t.mqTransmit(segments, packetSize); handled { return err }\n\tpacket, errno := t.session.AllocateSendPacket(packetSize)")
+    w = replace_once(w, "\t\tt.close.Store(1)\n", "\t\tt.close.Store(1)\n\t\tmqActiveTun.CompareAndSwap(t, nil)\n\t\tt.mqMu.Lock()\n\t\tt.mqPackets = nil\n\t\tt.mqReply = nil\n\t\tt.mqMu.Unlock()\n")
+    helper = helper.replace("package tun\n", "package tun\n\nimport (\n \"sync/atomic\"\n \"golang.org/x/sys/windows\"\n)\n") + """
+var mqActiveTun atomic.Pointer[NativeTun]
+
+func MQSetReply(fn func([]byte) (bool, error)) bool {
+    t := mqActiveTun.Load()
+    if t == nil { return false }
+    t.mqMu.Lock()
+    defer t.mqMu.Unlock()
+    if t.close.Load() != 0 { return false }
+    t.mqReply = fn
+    return true
+}
+
+func MQInjectPacket(packet []byte) bool {
+    t := mqActiveTun.Load()
+    if t == nil { return false }
+    t.mqMu.Lock()
+    defer t.mqMu.Unlock()
+    if t.close.Load() != 0 || len(t.mqPackets) >= 2048 { return false }
+    t.mqPackets = append(t.mqPackets, append([]byte(nil), packet...))
+    return windows.SetEvent(t.readWait) == nil
+}
+
+func (t *NativeTun) mqReceive(buffer []byte) int {
+    t.mqMu.Lock()
+    defer t.mqMu.Unlock()
+    for len(t.mqPackets) != 0 {
+        p := t.mqPackets[0]
+        t.mqPackets[0] = nil
+        t.mqPackets = t.mqPackets[1:]
+        if len(p) <= len(buffer) { return copy(buffer, p) }
+    }
+    t.mqPackets = nil
+    return 0
+}
+
+func (t *NativeTun) mqTransmit(segments [][]byte, size int) (bool, error) {
+    t.mqMu.Lock()
+    reply := t.mqReply
+    t.mqMu.Unlock()
+    if reply == nil { return false, nil }
+    if len(segments) == 1 { return reply(segments[0]) }
+    p := make([]byte, 0, size)
+    for _, s := range segments { p = append(p, s...) }
+    return reply(p)
+}
+"""
     windows.write_text(w)
     interfaces.write_text(i)
     monitor.write_text(m)

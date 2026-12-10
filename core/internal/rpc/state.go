@@ -32,6 +32,7 @@ var xrayStack *xray.Stack
 var extraProcess *process.Process
 
 var stopEgressForwardingWatch func()
+var stopMQSteering func()
 
 var errInstanceNotRunning = errors.New("Instance is not running")
 

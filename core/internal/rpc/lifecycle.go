@@ -10,6 +10,7 @@ import (
 
 	"ThroneCore/gen"
 	"ThroneCore/internal/boxmain"
+	"ThroneCore/internal/mqsteer"
 	"ThroneCore/internal/probe"
 	"ThroneCore/internal/process"
 	"ThroneCore/internal/sysdns"
@@ -129,6 +130,12 @@ func (s *server) Start(ctx context.Context, in *gen.LoadConfigReq) (out *gen.Err
 		stopSidecars()
 		return
 	}
+	stopMQSteering, err = mqsteer.Start([]byte(in.GetCoreConfig()), in.GetExtraProcessPath())
+	if err != nil {
+		box.CloseWithTimeout(cancel, time.Second*2, log.Println, true)
+		stopSidecars()
+		return
+	}
 	probeRoutes.Register(box.Context())
 	setBoxInstance(box, cancel, routeRules)
 
@@ -165,6 +172,11 @@ func (s *server) Stop(ctx context.Context, in *gen.EmptyReq) (out *gen.ErrorResp
 	// Before the box closes, so the system resolver never points at a listener that is already gone; also without a box,
 	// so no lost instance can keep the system DNS.
 	sysdns.Release()
+
+	if stopMQSteering != nil {
+		stopMQSteering()
+		stopMQSteering = nil
+	}
 
 	box, cancel := currentInstance()
 	if box == nil {

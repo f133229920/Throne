@@ -252,9 +252,8 @@ namespace Configs {
 #ifdef Q_OS_WIN
                 inboundObj["dns_mode"] = "disabled";
                 inboundObj["strict_route"] = false;
-                auto mqRoutes = QJsonArray{"0.0.0.0/0"};
-                if (settings.vpn_ipv6) mqRoutes += "::/0";
-                inboundObj["route_address"] = mqRoutes;
+                inboundObj["auto_route"] = false;
+                inboundObj["stack"] = "go";
                 inboundObj.remove("route_exclude_address");
                 inboundObj.remove("route_exclude_address_set");
 #endif
@@ -517,6 +516,9 @@ namespace Configs {
             if (!route.contains("default_domain_resolver"))
                 route["default_domain_resolver"] = directDomainResolver();
             if (settings.spmode_vpn && !route.contains("auto_detect_interface")) route["auto_detect_interface"] = true;
+#ifdef Q_OS_WIN
+            if (settings.spmode_vpn) route["find_process"] = true;
+#endif
 
             ctx.result->coreConfig["route"] = route;
         }
