@@ -1,14 +1,14 @@
 @echo off
 rem Installs ThroneMQ as a Windows service that runs headless as LocalSystem. From an elevated prompt:
-rem   install-service.bat ["C:\Program Files\ThroneMQ\Throne.exe"]
-rem The service runs as SYSTEM, so Throne.exe must sit in a folder only administrators can write:
+rem   install-service.bat ["C:\Program Files\ThroneMQ\ThroneMQ.exe"]
+rem The service runs as SYSTEM, so ThroneMQ.exe must sit in a folder only administrators can write:
 rem install ThroneMQ for all users (Program Files), not for one user under AppData.
 setlocal
 
 set "EXE=%~1"
-if not defined EXE set "EXE=%ProgramFiles%\ThroneMQ\Throne.exe"
+if not defined EXE set "EXE=%ProgramFiles%\ThroneMQ\ThroneMQ.exe"
 if not exist "%EXE%" (
-    echo Throne.exe not found: "%EXE%"
+    echo ThroneMQ.exe not found: "%EXE%"
     exit /b 1
 )
 fltmc >nul 2>&1 || (

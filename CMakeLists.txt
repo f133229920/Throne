@@ -974,4 +974,7 @@ target_link_libraries(Throne PRIVATE
         ${PLATFORM_LIBRARIES}
 )
 
+if(WIN32)
+    set_target_properties(Throne PROPERTIES OUTPUT_NAME ThroneMQ PDB_NAME ThroneMQ)
+endif()
 qt_finalize_executable(Throne)

@@ -34,20 +34,22 @@ build_installer() {
         "/DAppVersionPatch=${parts[2]:-0}" \
         "/DAppVersionBuild=${parts[3]:-0}" \
         "/O$(cygpath -w "$DEPLOY")" \
-        "/FThrone-$TAG-windows-universal-installer" \
+        "/FThroneMQ-$TAG-windows-universal-installer" \
         "$(cygpath -w "$ROOT/script/windows_installer.iss")"
 }
 
 # Hard links give the archive its Throne/ root without moving a dir other tasks still read.
 zip_dir() {
+    local name=Throne
+    [[ "$2" != windows* ]] || name=ThroneMQ
     mkdir -p "$WORK/$2"
-    cp -al "$DEPLOY/$1" "$WORK/$2/Throne"
+    cp -al "$DEPLOY/$1" "$WORK/$2/$name"
     cd "$WORK/$2"
     if command -v zip >/dev/null; then
-        zip -q -r "$DEPLOY/Throne-$TAG-$2.zip" Throne
+        zip -q -r "$DEPLOY/$name-$TAG-$2.zip" "$name"
     else
         # Windows runners ship 7-Zip but not Info-ZIP.
-        7z a -tzip -mx=5 -bd -bso0 "$DEPLOY/Throne-$TAG-$2.zip" Throne
+        7z a -tzip -mx=5 -bd -bso0 "$DEPLOY/$name-$TAG-$2.zip" "$name"
     fi
 }
 
@@ -122,14 +124,14 @@ macos)
 debug)
     untar linux-amd64 --wildcards '*/Throne.debug'
     untar linux-arm64 --wildcards '*/Throne.debug'
-    untar 'windows*' --wildcards '*/Throne.pdb'
+    untar 'windows*' --wildcards '*/ThroneMQ.pdb'
     untar 'darwin*' --wildcards '*/Throne.dSYM/*'
     cd "$DEPLOY"
     mkdir -p debug
     mv linux-amd64/Throne.debug "debug/Throne-$TAG-linux-amd64.debug"
     mv linux-arm64/Throne.debug "debug/Throne-$TAG-linux-arm64.debug"
     for dir in windows-amd64 windows-arm64 windowslegacy-386 windowslegacy-amd64; do
-        mv "$dir/Throne.pdb" "debug/Throne-$TAG-$dir.pdb"
+        mv "$dir/ThroneMQ.pdb" "debug/Throne-$TAG-$dir.pdb"
     done
     mv darwin-arm64/Throne.dSYM "debug/Throne-$TAG-macos-arm64.dSYM"
     mv darwin-amd64/Throne.dSYM "debug/Throne-$TAG-macos-amd64.dSYM"

@@ -15,21 +15,21 @@
 #endif
 
 [Setup]
-AppId={{29950A94-3C8D-4043-9E00-36AB69F78042}
-AppName=Throne
+AppId={{6B94DE90-7F2B-40D7-A69D-C7E035A2F308}
+AppName=ThroneMQ
 AppVersion={#AppVersion}
-AppVerName=Throne {#AppVersion}
-AppPublisher=Throne
+AppVerName=ThroneMQ {#AppVersion}
+AppPublisher=ThroneMQ
 VersionInfoVersion={#AppVersionMajor}.{#AppVersionMinor}.{#AppVersionPatch}.{#AppVersionBuild}
-VersionInfoProductName=Throne
-VersionInfoDescription=Throne Setup
+VersionInfoProductName=ThroneMQ
+VersionInfoDescription=ThroneMQ Setup
 VersionInfoCopyright=Throne
 SourceDir=..
 OutputDir=deployment
-OutputBaseFilename=ThroneSetup
+OutputBaseFilename=ThroneMQSetup
 SetupIconFile=res\Throne.ico
-UninstallDisplayName=Throne
-UninstallDisplayIcon={app}\Throne.exe
+UninstallDisplayName=ThroneMQ
+UninstallDisplayIcon={app}\ThroneMQ.exe
 WizardStyle=modern
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
@@ -39,7 +39,7 @@ DisableProgramGroupPage=yes
 ArchitecturesInstallIn64BitMode=win64
 CloseApplications=force
 RestartApplications=no
-; Uninstall removes the associations Throne registers at runtime, so Explorer has to reload them.
+; Uninstall removes the associations ThroneMQ registers at runtime, so Explorer has to reload them.
 ChangesAssociations=yes
 Compression=lzma2/ultra64
 SolidCompression=yes
@@ -49,7 +49,7 @@ LZMANumBlockThreads=4
 LZMABlockSize=118784
 
 [Messages]
-SelectDirBrowseLabel=To continue, click Next. If the folder you choose is not named Throne, Setup creates a Throne folder inside it, so uninstalling only ever removes Throne's own folder.
+SelectDirBrowseLabel=To continue, click Next. If the folder you choose is not named ThroneMQ, Setup creates a ThroneMQ folder inside it, so uninstalling only ever removes ThroneMQ's own folder.
 
 [Files]
 Source: "deployment\windows-amd64\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: ignoreversion; Check: IsX64OS; MinVersion: 10.0.17763
@@ -58,25 +58,25 @@ Source: "deployment\windows-arm64\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags
 Source: "deployment\windowslegacy-386\*"; DestDir: "{app}"; Excludes: "*.pdb"; Flags: ignoreversion; Check: IsX86OS
 
 [Icons]
-Name: "{autoprograms}\Throne"; Filename: "{app}\Throne.exe"
-Name: "{autodesktop}\Throne"; Filename: "{app}\Throne.exe"
+Name: "{autoprograms}\ThroneMQ"; Filename: "{app}\ThroneMQ.exe"
+Name: "{autodesktop}\ThroneMQ"; Filename: "{app}\ThroneMQ.exe"
 
 [Registry]
-Root: HKA; Subkey: "Software\Throne"; ValueType: string; ValueName: "InstallPath"; ValueData: "{app}"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\ThroneMQ"; ValueType: string; ValueName: "InstallPath"; ValueData: "{app}"; Flags: uninsdeletekey
 
 [UninstallDelete]
 Type: files; Name: "{app}\updater.old"
 
 [Run]
-Filename: "{app}\Throne.exe"; Description: "{cm:LaunchProgram,Throne}"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\ThroneMQ.exe"; Description: "{cm:LaunchProgram,ThroneMQ}"; Flags: postinstall nowait skipifsilent
 
 [UninstallRun]
-; Removes this user's elevated-core task and protected ThroneCore copy; asks for UAC only when there is one.
-Filename: "{app}\Throne.exe"; Parameters: "--elevated-helper uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "RevokeCoreElevation"
+; Removes this user's elevated-core task and protected ThroneMQCore copy; asks for UAC only when there is one.
+Filename: "{app}\ThroneMQ.exe"; Parameters: "--elevated-helper uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "RevokeCoreElevation"
 
 [Code]
 const
-  LegacyUninstall = 'Microsoft\Windows\CurrentVersion\Uninstall\Throne';
+  LegacyUninstall = 'Microsoft\Windows\CurrentVersion\Uninstall\ThroneMQ';
 
 var
   DeleteUserData: Boolean;
@@ -104,15 +104,15 @@ begin
   Result := CompareText(RemoveBackslashUnlessRoot(Dir), RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) = 0;
 end;
 
-// An NSIS install keeps its folder, since Throne's config lives next to the exe.
+// An NSIS install keeps its folder, since ThroneMQ's config lives next to the exe.
 function DefaultInstallDir(Param: String): String;
 begin
-  if LegacyValue('Throne', 'InstallPath', Result) then
+  if LegacyValue('ThroneMQ', 'InstallPath', Result) then
     Exit;
   if IsAdminInstallMode then
-    Result := ExpandConstant('{autopf}\Throne')
+    Result := ExpandConstant('{autopf}\ThroneMQ')
   else
-    Result := ExpandConstant('{localappdata}\Throne');
+    Result := ExpandConstant('{localappdata}\ThroneMQ');
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
@@ -124,16 +124,16 @@ begin
   if CurPageID <> wpSelectDir then
     Exit;
   Dir := RemoveBackslashUnlessRoot(WizardDirValue);
-  // Uninstalling can delete <dir>\config, so Throne must get a folder of its own.
-  if CompareText(ExtractFileName(Dir), 'Throne') <> 0 then
+  // Uninstalling can delete <dir>\config, so ThroneMQ must get a folder of its own.
+  if CompareText(ExtractFileName(Dir), 'ThroneMQ') <> 0 then
   begin
-    Dir := AddBackslash(Dir) + 'Throne';
+    Dir := AddBackslash(Dir) + 'ThroneMQ';
     WizardForm.DirEdit.Text := Dir;
   end;
   if IsAdminInstallMode then
     Exit;
   Created := not DirExists(Dir);
-  Probe := AddBackslash(Dir) + '.throne-write-test';
+  Probe := AddBackslash(Dir) + '.thronemq-write-test';
   Result := ForceDirectories(Dir) and SaveStringToFile(Probe, '', False);
   DeleteFile(Probe);
   if Created then
@@ -158,7 +158,7 @@ begin
   DeleteFile(ExpandConstant('{app}\uninstall.exe'));
 end;
 
-procedure StopThrone;
+procedure StopThroneMQ;
 var
   Locator, Service, Processes, Process: Variant;
   Prefix, ExePath: String;
@@ -170,7 +170,7 @@ begin
   try
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Service := Locator.ConnectServer('.', 'root\CIMV2');
-    Processes := Service.ExecQuery('SELECT * FROM Win32_Process WHERE Name = ''Throne.exe'' OR Name = ''ThroneCore.exe''');
+    Processes := Service.ExecQuery('SELECT * FROM Win32_Process WHERE Name = ''ThroneMQ.exe'' OR Name = ''ThroneMQCore.exe''');
     for I := 0 to Processes.Count - 1 do
     begin
       Process := Processes.ItemIndex(I);
@@ -186,35 +186,35 @@ begin
       end;
     end;
   except
-    Log('Could not stop Throne: ' + GetExceptionMessage);
+    Log('Could not stop ThroneMQ: ' + GetExceptionMessage);
   end;
   if Stopped then
     Sleep(1000);
 end;
 
-// Throne writes these at runtime; an entry that points at another copy by now belongs to that copy.
+// ThroneMQ writes these at runtime; an entry that points at another copy by now belongs to that copy.
 function PointsAtApp(const SubKey: String): Boolean;
 var
   Command: String;
 begin
   Result := RegQueryStringValue(HKEY_CURRENT_USER, SubKey + '\shell\open\command', '', Command) and
-    (Pos(Lowercase(ExpandConstant('{app}\Throne.exe')), Lowercase(Command)) > 0);
+    (Pos(Lowercase(ExpandConstant('{app}\ThroneMQ.exe')), Lowercase(Command)) > 0);
 end;
 
 procedure RemoveOpenWith(const Ext: String);
 begin
-  RegDeleteValue(HKEY_CURRENT_USER, 'Software\Classes\' + Ext + '\OpenWithProgids', 'Throne.Config');
+  RegDeleteValue(HKEY_CURRENT_USER, 'Software\Classes\' + Ext + '\OpenWithProgids', 'ThroneMQ.Config');
 end;
 
 procedure RemoveAssociations;
 begin
-  if PointsAtApp('Software\Classes\throne') then
-    RegDeleteKeyIncludingSubkeys(HKEY_CURRENT_USER, 'Software\Classes\throne');
-  if PointsAtApp('Software\Classes\Applications\Throne.exe') then
-    RegDeleteKeyIncludingSubkeys(HKEY_CURRENT_USER, 'Software\Classes\Applications\Throne.exe');
-  if not PointsAtApp('Software\Classes\Throne.Config') then
+  if PointsAtApp('Software\Classes\thronemq') then
+    RegDeleteKeyIncludingSubkeys(HKEY_CURRENT_USER, 'Software\Classes\thronemq');
+  if PointsAtApp('Software\Classes\Applications\ThroneMQ.exe') then
+    RegDeleteKeyIncludingSubkeys(HKEY_CURRENT_USER, 'Software\Classes\Applications\ThroneMQ.exe');
+  if not PointsAtApp('Software\Classes\ThroneMQ.Config') then
     Exit;
-  RegDeleteKeyIncludingSubkeys(HKEY_CURRENT_USER, 'Software\Classes\Throne.Config');
+  RegDeleteKeyIncludingSubkeys(HKEY_CURRENT_USER, 'Software\Classes\ThroneMQ.Config');
   RemoveOpenWith('.json');
   RemoveOpenWith('.conf');
   RemoveOpenWith('.yaml');
@@ -224,7 +224,7 @@ begin
   RemoveOpenWith('.txt');
 end;
 
-// Throne writes these to HKLM when it runs elevated, so a per-user uninstall lacks the rights to remove them.
+// ThroneMQ writes these to HKLM when it runs elevated, so a per-user uninstall lacks the rights to remove them.
 procedure RemoveCrashDumpKey(const ExeName: String);
 var
   SubKey, Folder: String;
@@ -234,7 +234,7 @@ begin
     Exit;
   Folder := Lowercase(AddBackslash(Folder));
   if (Pos(Lowercase(AddBackslash(ExpandConstant('{app}'))), Folder) = 1) or
-     (Pos(Lowercase(ExpandConstant('{localappdata}\Throne\')), Folder) = 1) then
+     (Pos(Lowercase(ExpandConstant('{localappdata}\ThroneMQ\')), Folder) = 1) then
     RegDeleteKeyIncludingSubkeys(HKEY_LOCAL_MACHINE, SubKey);
 end;
 
@@ -245,21 +245,21 @@ begin
   App := ExpandConstant('{app}');
   if CurUninstallStep = usUninstall then
   begin
-    StopThrone;
+    StopThroneMQ;
     RemoveAssociations;
-    RemoveCrashDumpKey('Throne.exe');
-    RemoveCrashDumpKey('ThroneCore.exe');
-    DeleteUserData := SuppressibleMsgBox('Also delete your Throne profiles, settings and logs?' + #13#10#13#10 +
-      'Choose No if you plan to reinstall Throne later and want to keep them.', mbConfirmation, MB_YESNO, IDYES) = IDYES;
+    RemoveCrashDumpKey('ThroneMQ.exe');
+    RemoveCrashDumpKey('ThroneMQCore.exe');
+    DeleteUserData := SuppressibleMsgBox('Also delete your ThroneMQ profiles, settings and logs?' + #13#10#13#10 +
+      'Choose No if you plan to reinstall ThroneMQ later and want to keep them.', mbConfirmation, MB_YESNO, IDYES) = IDYES;
   end
   else if (CurUninstallStep = usPostUninstall) and DeleteUserData then
   begin
     if FileExists(App + '\config\throne.db') then
       DelTree(App + '\config', True, True, True);
-    // Where Throne keeps its config when its own folder is not writable (Qt's AppConfigLocation).
-    DelTree(ExpandConstant('{localappdata}\Throne\config'), True, True, True);
-    RemoveDir(ExpandConstant('{localappdata}\Throne'));
-    DelTree(ExpandConstant('{userappdata}\Throne'), True, True, True);
+    // Where ThroneMQ keeps its config when its own folder is not writable (Qt's AppConfigLocation).
+    DelTree(ExpandConstant('{localappdata}\ThroneMQ\config'), True, True, True);
+    RemoveDir(ExpandConstant('{localappdata}\ThroneMQ'));
+    DelTree(ExpandConstant('{userappdata}\ThroneMQ'), True, True, True);
     RemoveDir(App);
   end;
 end;

@@ -75,9 +75,10 @@ namespace Configs {
         const auto wrapped = QStandardPaths::findExecutable("ThroneCore");
         if (!wrapped.isEmpty()) return wrapped;
 #endif
+        #ifdef Q_OS_WIN
+        auto fn = QCoreApplication::applicationDirPath() + "/ThroneMQCore.exe";
+#else
         auto fn = QCoreApplication::applicationDirPath() + "/ThroneCore";
-#ifdef Q_OS_WIN
-        fn += ".exe";
 #endif
         auto fi = QFileInfo(fn);
         QString path;

@@ -493,7 +493,7 @@ void MainWindow::CheckUpdate() {
         bool allow_updater = !Configs::dataManager->settingsRepo->flag_use_appdata;
 #ifdef Q_OS_WIN
         // The elevated helper installs into a folder this Throne cannot write.
-        if (!Sys::CoreElevation::InstallDirWritable() && Sys::CoreElevation::CanGrant()) allow_updater = true;
+        allow_updater = false;
 #endif
         allow_updater = allow_updater && !headlessSameInstall;
         const auto notice = headlessSameInstall
