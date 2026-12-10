@@ -1,0 +1,43 @@
+name: Dual TUN test
+on:
+  push:
+    branches:
+      - throne-mq
+    paths:
+      - core/mq_tun_patch.py
+      - core/testdata/mq_tun_integration_windows_test.go
+      - core/go.mod
+      - core/go.sum
+      - .github/workflows/mq-tun.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version: '1.27.5'
+          cache-dependency-path: core/go.sum
+      - name: Test two adapters
+        shell: pwsh
+        working-directory: core
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $module = go mod download -json github.com/sagernet/sing-tun | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or -not $module.Dir) { throw 'sing-tun download failed' }
+          $target = Join-Path $env:RUNNER_TEMP 'sing-tun-mq'
+          Copy-Item -LiteralPath $module.Dir -Destination $target -Recurse
+          Get-ChildItem -LiteralPath $target -Recurse -File | ForEach-Object { $_.IsReadOnly = $false }
+          python mq_tun_patch.py $target
+          if ($LASTEXITCODE -ne 0) { throw 'TUN patch failed' }
+          Copy-Item testdata/mq_tun_integration_windows_test.go (Join-Path $target 'mq_tun_integration_windows_test.go')
+          $mod = Join-Path $env:RUNNER_TEMP 'mq-test.mod'
+          Copy-Item go.mod $mod
+          Copy-Item go.sum (Join-Path $env:RUNNER_TEMP 'mq-test.sum')
+          go mod edit "-replace=github.com/sagernet/sing-tun@$($module.Version)=$target" $mod
+          if ($LASTEXITCODE -ne 0) { throw 'module replacement failed' }
+          go test "-modfile=$mod" -run '^TestMQDualTun$' -count=1 -v github.com/sagernet/sing-tun
+          if ($LASTEXITCODE -ne 0) { throw 'dual TUN test failed' }

@@ -613,7 +613,9 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: Pack-${{ github.sha }}-${{ matrix.target }}
-          path: deployment/Throne-*
+          path: |
+            deployment/Throne-*
+            deployment/ThroneMQ-*
           if-no-files-found: error
           compression-level: 0
       - name: Uploading Debug Artifact
