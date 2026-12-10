@@ -3,8 +3,6 @@
 #include "include/global/Configs.hpp"
 
 #include <QHash>
-#include <QImage>
-#include <QColor>
 #include <QPixmap>
 
 #include <optional>
@@ -25,21 +23,6 @@ namespace {
         return QStringLiteral("Off");
     }
 
-    QIcon mqIcon(const QString &name) {
-        QImage image(QStringLiteral(":/Throne/") + name + QStringLiteral(".png"));
-        if (image.isNull()) return {};
-        image = image.convertToFormat(QImage::Format_ARGB32);
-        for (int y = 0; y < image.height(); ++y) {
-            auto *pixels = reinterpret_cast<QRgb *>(image.scanLine(y));
-            for (int x = 0; x < image.width(); ++x) {
-                QColor color = QColor::fromRgba(pixels[x]);
-                if (color.hsvSaturation() > 25) color.setHsv((color.hsvHue() + 55) % 360, color.hsvSaturation(), color.value(), color.alpha());
-                pixels[x] = color.rgba();
-            }
-        }
-        return QIcon(QPixmap::fromImage(image));
-    }
-
     QIcon loadNamedIcon(const QString &name, bool useCustom, const QString &customFallback = {}) {
         if (useCustom) {
             for (const auto &candidate : {name, customFallback}) {
@@ -48,7 +31,7 @@ namespace {
                 if (const auto custom = QPixmap(QStringLiteral("icons/") + candidate + QStringLiteral(".png")); !custom.isNull()) return QIcon(custom);
             }
         }
-        return mqIcon(name);
+        return QIcon(QStringLiteral(":/Throne/") + name + QStringLiteral(".png"));
     }
 } // namespace
 
@@ -75,7 +58,7 @@ QIcon Icon::GetTaskbarIcon(TrayIconStatus status) {
     const auto &settings = Configs::dataManager->settingsRepo;
     // The bundled icon only: a custom PNG has no room for the padding macOS adds in the dock.
     if (settings->use_custom_icons && !settings->follow_status_in_taskbar) {
-        return mqIcon(QStringLiteral("Throne"));
+        return QIcon(QStringLiteral(":/Throne/Throne.png"));
     }
     return GetTrayIcon(status);
 }
