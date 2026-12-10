@@ -5,6 +5,8 @@ on:
       - throne-mq
     paths:
       - core/mq_tun_patch.py
+      - core/mq_box_patch.py
+      - core/internal/mqsteer/**
       - core/testdata/mq_tun_integration_windows_test.go
       - core/go.mod
       - core/go.sum
@@ -41,3 +43,20 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'module replacement failed' }
           go test "-modfile=$mod" -run '^TestMQDualTun$' -count=1 -v github.com/sagernet/sing-tun
           if ($LASTEXITCODE -ne 0) { throw 'dual TUN test failed' }
+          $box = go list -m -json github.com/sagernet/sing-box | ConvertFrom-Json
+          if (-not $box.Dir) {
+            go mod download github.com/sagernet/sing-box
+            if ($LASTEXITCODE -ne 0) { throw 'sing-box download failed' }
+            $box = go list -m -json github.com/sagernet/sing-box | ConvertFrom-Json
+          }
+          if (-not $box.Dir) { throw 'sing-box source missing' }
+          $boxDir = Join-Path $env:RUNNER_TEMP 'sing-box-mq'
+          Copy-Item -LiteralPath $box.Dir -Destination $boxDir -Recurse
+          Get-ChildItem -LiteralPath $boxDir -Recurse -File | ForEach-Object { $_.IsReadOnly = $false }
+          python mq_box_patch.py $boxDir
+          if ($LASTEXITCODE -ne 0) { throw 'sing-box patch failed' }
+          go mod edit "-replace=github.com/sagernet/sing-box@$($box.Version)=$boxDir" $mod
+          if ($LASTEXITCODE -ne 0) { throw 'sing-box replacement failed' }
+          $env:CGO_ENABLED = '0'
+          go test "-modfile=$mod" -tags 'with_quic,with_wireguard,with_utls,with_purego,with_dhcp,with_tailscale,with_openvpn,with_openconnect,badlinkname,tfogo_checklinkname0' -ldflags '-checklinkname=0' -count=1 -v ./internal/mqsteer
+          if ($LASTEXITCODE -ne 0) { throw 'process steering test failed' }

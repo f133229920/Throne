@@ -53,7 +53,7 @@ func Start(data []byte, extra string) (func(), error) {
     return st.close, nil
 }
 
-func (s *steering) choose(v packetInfo, addr windivert.Address) bool {
+func (s *steering) choose(v packetInfo, addr windivert.Address) (bool, bool) {
     now := time.Now()
     s.mu.Lock()
     if now.Sub(s.sweep) > 10*time.Second {
@@ -70,24 +70,33 @@ func (s *steering) choose(v packetInfo, addr windivert.Address) bool {
         existing.addr = addr
         s.flows[v.key] = existing
         s.mu.Unlock()
-        return existing.selected
+        return existing.selected, true
     }
     s.mu.Unlock()
 
-    if v.key.proto == 6 && !v.syn { return false }
+    if v.key.proto == 6 && !v.syn { return false, false }
     network := "tcp"
     if v.key.proto == 17 { network = "udp" }
     owner, err := s.searcher.FindProcessInfo(context.Background(), network, v.key.source, v.key.target)
+    for i := 0; i < 2 && err != nil; i++ {
+        time.Sleep(time.Millisecond)
+        owner, err = s.searcher.FindProcessInfo(context.Background(), network, v.key.source, v.key.target)
+    }
     selected := err == nil && owner != nil && owner.ProcessID != uint32(os.Getpid()) && s.selector.matches(owner.ProcessPaths)
     if ok && now.Before(existing.expires) && existing.selected && err != nil { selected = true }
     s.mu.Lock()
     if len(s.flows) >= 65536 && !ok {
-        s.mu.Unlock()
-        return selected
+        for k, f := range s.flows {
+            if !f.selected { delete(s.flows, k); break }
+        }
+        if len(s.flows) >= 65536 {
+            s.mu.Unlock()
+            return selected, false
+        }
     }
     s.flows[v.key] = flow{selected:selected, expires:now.Add(ttl), addr:addr}
     s.mu.Unlock()
-    return selected
+    return selected, true
 }
 
 func (s *steering) run() {
@@ -100,10 +109,15 @@ func (s *steering) run() {
             return
         }
         packet := p[:n]
-        if v, ok := parsePacket(packet); !s.closing.Load() && ok && !v.key.target.Addr().IsLoopback() && !v.key.target.Addr().IsMulticast() && s.choose(v, addr) {
-            fixChecksums(packet, v)
-            tun.MQInjectPacket(packet)
-            continue
+        if v, ok := parsePacket(packet); !s.closing.Load() && ok && !v.key.target.Addr().IsLoopback() && !v.key.target.Addr().IsMulticast() {
+            selected, registered := s.choose(v, addr)
+            if selected {
+                if registered {
+                    fixChecksums(packet, v)
+                    tun.MQInjectPacket(packet)
+                }
+                continue
+            }
         }
         if _, err := s.receive.Send(packet, &addr); err != nil && !s.closing.Load() {
             log.Printf("ThroneMQ packet forwarding failed: %v", err)
