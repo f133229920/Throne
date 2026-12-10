@@ -24,6 +24,17 @@ env:
   QT_BUILD_REV: "1"
   CRONET_GO_REF: "a95ae18edac8608c1b9ba8584344c04b2933e513"
 jobs:
+  parent-check:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: core/go.sum
+      - name: Test parent check
+        working-directory: core
+        run: go test -count=1 -v ./internal/parentcheck
   build-go:
     permissions:
       contents: read
@@ -146,6 +157,7 @@ jobs:
     permissions:
       contents: read
     needs:
+      - parent-check
       - build-go
       - dashboard
     strategy:
