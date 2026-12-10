@@ -3,6 +3,7 @@
 #include "include/global/Configs.hpp"
 #include "include/global/Logger.hpp"
 #include "include/sys/CoreElevation.hpp"
+#include "include/sys/HostTun.hpp"
 #include "include/sys/Process.hpp"
 #include "include/sys/ServiceManager.hpp"
 
@@ -52,7 +53,7 @@ namespace Sys {
 #ifdef Q_OS_MACOS
             return {};
 #else
-            return QStringLiteral("throne-tun");
+            return QString::fromLatin1(Sys::HostTun::kTunName);
 #endif
         }
 

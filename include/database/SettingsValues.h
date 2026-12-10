@@ -238,7 +238,7 @@ namespace Configs {
         bool fakeip_disable_ipv6 = false;
         bool enable_tun_routing = false;
 #ifdef Q_OS_WIN
-        bool vpn_strict_route = WinVersion::IsBuildNumGreaterOrEqual(BuildNumber::Windows_10_1507);
+        bool vpn_strict_route = false;
 #else
         bool vpn_strict_route = false;
 #endif
@@ -250,8 +250,8 @@ namespace Configs {
         bool disable_private_range_bypass = false;
         QStringList vpn_private_ranges = defaultTunPrivateRanges();
         bool vpn_ipv6 = false;
-        QString vpn_tun_ipv4_cidr = "172.19.0.1/24";
-        QString vpn_tun_ipv6_cidr = "fdfe:dcba:9876::1/96";
+        QString vpn_tun_ipv4_cidr = "172.29.231.1/24";
+        QString vpn_tun_ipv6_cidr = "fdfe:dcba:9877::1/96";
         bool disable_privilege_req = false;
 
         // NTP
@@ -297,7 +297,7 @@ namespace Configs {
         QString hotkey_toggle_tun = "";
 
         // Core
-        int core_box_clash_api = -9090;
+        int core_box_clash_api = -9190;
         QString core_box_clash_listen_addr = "127.0.0.1";
         QString core_box_clash_api_secret = "";
         // Port only publishes the dashboard; the service itself also carries the stats tracker.

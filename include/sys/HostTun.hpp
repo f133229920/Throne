@@ -4,7 +4,11 @@
 
 // One Tun-owning Throne per host: the Tun name, the dns-in port and the sing-tun tables are host-global.
 namespace Sys::HostTun {
+    #ifdef Q_OS_WIN
+    inline constexpr char kTunName[] = "thronemq-tun";
+    #else
     inline constexpr char kTunName[] = "throne-tun";
+    #endif
 
     // Why starting Tun here would collide with another Tun owner or an interface holding the Tun address (the text says which
     // and names the API key to change: tun_ipv4_cidr, or dns_in_port for the port), plain English; empty when free. Meaningful only while this

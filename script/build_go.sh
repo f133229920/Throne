@@ -104,6 +104,24 @@ if $IS_LEGACY; then
   legacy_modfile
   BUILD_FLAGS=(-modfile="$LEGACY_WORK/go.mod")
 fi
+if [[ "$GOOS" == "windows" ]]; then
+  MQ_TUN_WORK=$(mktemp -d)
+  trap 'rm -rf "$MQ_TUN_WORK"; if [[ -n "${LEGACY_WORK:-}" ]]; then rm -rf "$LEGACY_WORK"; fi' EXIT
+  if $IS_LEGACY; then
+    cp "$LEGACY_WORK/go.mod" "$LEGACY_WORK/go.sum" "$MQ_TUN_WORK/"
+  else
+    cp go.mod go.sum "$MQ_TUN_WORK/"
+  fi
+  BUILD_FLAGS=(-modfile="$MQ_TUN_WORK/go.mod")
+  go mod download "${BUILD_FLAGS[@]}" github.com/sagernet/sing-tun
+  MQ_TUN_VERSION=$(go list "${BUILD_FLAGS[@]}" -m -f '{{.Version}}' github.com/sagernet/sing-tun)
+  MQ_TUN_DIR=$(go list "${BUILD_FLAGS[@]}" -m -f '{{.Dir}}' github.com/sagernet/sing-tun)
+  test -n "$MQ_TUN_DIR"
+  cp -R "$MQ_TUN_DIR" "$MQ_TUN_WORK/sing-tun"
+  chmod -R u+w "$MQ_TUN_WORK/sing-tun"
+  python3 mq_tun_patch.py "$MQ_TUN_WORK/sing-tun"
+  go mod edit -replace="github.com/sagernet/sing-tun@$MQ_TUN_VERSION=$MQ_TUN_WORK/sing-tun" "$MQ_TUN_WORK/go.mod"
+fi
 # tlsdemote256ecc=0: Go 1.27.5 moved the default TLS key share from X25519 to P-384; keep the ClientHello unchanged
 $GOCMD build -v "${BUILD_FLAGS[@]}" -o $DEST -trimpath -ldflags "-w -s -X 'github.com/sagernet/sing-box/constant.Version=${VERSION_SINGBOX}' -X 'runtime.godebugDefault=multipathtcp=0,tlsdemote256ecc=0' -checklinkname=0" -tags "$TAGS"
 if [[ "$GOOS" == "windows" ]]; then

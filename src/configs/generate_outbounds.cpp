@@ -588,7 +588,11 @@ namespace Configs {
                 ctx.outbounds.append(QJsonObject{
                 {"type", "bridge"},
                 {"tag", tags::l3Direct},
+                #ifdef Q_OS_WIN
+                {"bridge_name", "thronemq-br"}
+#else
                 {"bridge_name", "throne-br"}
+#endif
                 });
             }
 

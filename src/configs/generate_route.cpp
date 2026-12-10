@@ -5,6 +5,7 @@
 #include "include/configs/common/ResolverSource.h"
 #include "include/configs/common/utils.h"
 #include "include/global/Configs.hpp"
+#include "include/sys/HostTun.hpp"
 
 #include <QApplication>
 #include <QFileInfo>
@@ -166,7 +167,7 @@ namespace Configs {
         }
 
         QString genTunName() {
-            auto tun_name = "throne-tun";
+            auto tun_name = Sys::HostTun::kTunName;
 #ifdef Q_OS_MACOS
             tun_name = "";
 #endif
@@ -248,6 +249,15 @@ namespace Configs {
                 if (ctx.os == Linux && settings.vpn_strict_route && !settings.vpn_ipv6) routeExcludeAddrs << "::1/128";
                 inboundObj["route_exclude_address"] = routeExcludeAddrs;
                 if (!routeExcludeSets.isEmpty()) inboundObj["route_exclude_address_set"] = routeExcludeSets;
+#ifdef Q_OS_WIN
+                inboundObj["dns_mode"] = "disabled";
+                inboundObj["strict_route"] = false;
+                auto mqRoutes = QJsonArray{"0.0.0.0/0"};
+                if (settings.vpn_ipv6) mqRoutes += "::/0";
+                inboundObj["route_address"] = mqRoutes;
+                inboundObj.remove("route_exclude_address");
+                inboundObj.remove("route_exclude_address_set");
+#endif
                 inbounds += inboundObj;
             }
 
