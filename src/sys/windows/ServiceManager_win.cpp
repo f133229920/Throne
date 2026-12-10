@@ -32,7 +32,7 @@ namespace Sys::ServiceManager {
         constexpr DWORD kServiceManagerWinConsoleWaitMs = 4500;
         constexpr qint64 kServiceManagerWinMaxHintMs = 10 * 60 * 1000;
         constexpr size_t kServiceManagerWinMaxHeld = 4;
-        constexpr wchar_t kServiceManagerWinWindowClass[] = L"ThroneHeadlessWindow";
+        constexpr wchar_t kServiceManagerWinWindowClass[] = L"ThroneMQHeadlessWindow";
         constexpr wchar_t kServiceManagerWinOwnedSddl[] = L"O:SYG:SYD:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)";
         constexpr wchar_t kServiceManagerWinDaclSddl[] = L"D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)";
         // FOLDERID_ProgramData, spelled out so no uuid import library is needed.
@@ -727,7 +727,7 @@ namespace Sys::ServiceManager {
         }
         CoTaskMemFree(raw);
         if (base.isEmpty()) return {};
-        return QDir::fromNativeSeparators(base) + QStringLiteral("/Throne");
+        return QDir::fromNativeSeparators(base) + QStringLiteral("/ThroneMQ");
     }
 
     bool SecureDataDir(const QString &path, bool created, QString *error) {

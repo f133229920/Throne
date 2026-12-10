@@ -48,7 +48,7 @@
 #include <libproc.h>
 #endif
 
-#define LOCAL_SERVER_PREFIX "throne-"
+#define LOCAL_SERVER_PREFIX "thronemq-"
 
 namespace Engine::Bootstrap {
     namespace {
@@ -201,7 +201,7 @@ namespace Engine::Bootstrap {
     }
 
     void SetSoftwareNames() {
-        software_name = "Throne";
+        software_name = "ThroneMQ";
         software_core_name = "sing-box";
     }
 
@@ -218,7 +218,7 @@ namespace Engine::Bootstrap {
 #ifdef NKR_CPP_USE_APPDATA
         res.useAppdata = true;
 #endif
-        QCoreApplication::setApplicationName("Throne");
+        QCoreApplication::setApplicationName("ThroneMQ");
         if (res.useAppdata) {
             if (!res.appdataDir.isEmpty()) {
                 res.wd.setPath(relativeBase.absoluteFilePath(res.appdataDir));

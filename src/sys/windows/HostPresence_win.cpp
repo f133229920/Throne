@@ -18,7 +18,7 @@
 namespace Sys::HostPresence {
     namespace {
         // Global\ needs SeCreateGlobalPrivilege (elevated or a service); Local\ is seen only inside this Windows session.
-        constexpr const wchar_t *kHostPresenceWinNames[] = {L"Global\\ThroneHeadless", L"Local\\ThroneHeadless"};
+        constexpr const wchar_t *kHostPresenceWinNames[] = {L"Global\\ThroneMQHeadless", L"Local\\ThroneMQHeadless"};
         constexpr int kHostPresenceWinGlobal = 0;
         constexpr int kHostPresenceWinLocal = 1;
         constexpr DWORD kHostPresenceWinMinSize = 4096;

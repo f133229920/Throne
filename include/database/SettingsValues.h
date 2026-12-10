@@ -161,7 +161,7 @@ namespace Configs {
         bool remote_api_enable = false;
         bool remote_api_lan = false;
         bool remote_api_admin_lan = false;
-        int remote_api_port = 9095;
+        int remote_api_port = 9195;
         QString remote_api_key = "";
         // CIDRs separated by commas or whitespace; empty allows every LAN address.
         QString remote_api_allow = "";
@@ -220,7 +220,7 @@ namespace Configs {
         // Socks & HTTP Inbound
         bool disable_mixed_inbound = false;
         QString inbound_address = "127.0.0.1";
-        int inbound_socks_port = 2080; // Mixed, actually
+        int inbound_socks_port = 3080; // Mixed, actually
         bool random_inbound_port = false;
         QString custom_inbound = "{\"inbounds\": []}";
         QString proxy_scheme = "{ip}:{port}";
@@ -301,10 +301,10 @@ namespace Configs {
         QString core_box_clash_listen_addr = "127.0.0.1";
         QString core_box_clash_api_secret = "";
         // Port only publishes the dashboard; the service itself also carries the stats tracker.
-        int core_box_api_port = -9091;
+        int core_box_api_port = -9191;
         QString core_box_api_secret = "";
         QString core_box_underlying_dns = "";
-        int core_dns_in_port = 5533;
+        int core_dns_in_port = 6533;
         bool core_dns_in_lan = false;
 
         // Xray
