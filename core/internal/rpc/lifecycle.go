@@ -10,6 +10,7 @@ import (
 
 	"ThroneCore/gen"
 	"ThroneCore/internal/boxmain"
+	"ThroneCore/internal/mqbrowser"
 	"ThroneCore/internal/mqsteer"
 	"ThroneCore/internal/probe"
 	"ThroneCore/internal/process"
@@ -136,6 +137,11 @@ func (s *server) Start(ctx context.Context, in *gen.LoadConfigReq) (out *gen.Err
 		stopSidecars()
 		return
 	}
+	stopMQBrowser, err = mqbrowser.Start([]byte(in.GetCoreConfig()))
+	if err != nil {
+		log.Printf("ThroneMQ browser routing: %v", err)
+		err = nil
+	}
 	probeRoutes.Register(box.Context())
 	setBoxInstance(box, cancel, routeRules)
 
@@ -173,6 +179,10 @@ func (s *server) Stop(ctx context.Context, in *gen.EmptyReq) (out *gen.ErrorResp
 	// so no lost instance can keep the system DNS.
 	sysdns.Release()
 
+	if stopMQBrowser != nil {
+		stopMQBrowser()
+		stopMQBrowser = nil
+	}
 	if stopMQSteering != nil {
 		stopMQSteering()
 		stopMQSteering = nil

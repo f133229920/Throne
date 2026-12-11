@@ -34,7 +34,7 @@ jobs:
           cache-dependency-path: core/go.sum
       - name: Test parent check
         working-directory: core
-        run: go test -count=1 -v ./internal/parentcheck
+        run: go test -count=1 -v ./internal/parentcheck ./internal/mqbrowser
   build-go:
     permissions:
       contents: read
@@ -172,7 +172,7 @@ jobs:
       fail-fast: false
     runs-on: ${{ matrix.platform }}
     env:
-      INPUT_VERSION: '1.0.0'
+      INPUT_VERSION: '1.0.1'
       DEST: ${{ github.workspace }}/deployment/${{ matrix.dest_suffix }}
       DEST_SUFFIX: ${{ matrix.dest_suffix }}
       ARCH: ${{ matrix.target }}
@@ -287,7 +287,7 @@ jobs:
       - name: Upload Windows build
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: ThroneMQ-1.0.0-windows-amd64
+          name: ThroneMQ-1.0.1-windows-amd64
           path: deployment/windows-amd64/
           if-no-files-found: error
           compression-level: 6

@@ -16,6 +16,7 @@ import (
 	"github.com/xtls/xray-core/core"
 
 	"ThroneCore/internal/boxmain"
+	"ThroneCore/internal/mqbrowser"
 	"ThroneCore/internal/capcheck"
 	"ThroneCore/internal/elevation"
 	"ThroneCore/internal/guard"
@@ -92,6 +93,7 @@ func watchParent(pid int, name string) {
 	}
 	if runtime.GOOS == "windows" {
 		state, err := parent.Wait()
+		mqbrowser.Release()
 		log.Fatalln(name+" exited:", state, err)
 	} else {
 		for {
@@ -131,6 +133,7 @@ func RunCore(attached *elevation.Attached) {
 	}
 	guard.CleanupStale()
 	sysdns.RestoreStale()
+	mqbrowser.RestoreStale()
 	if runtime.GOOS == "darwin" {
 		go releaseOnSignal()
 	}
@@ -162,6 +165,7 @@ func RunCore(attached *elevation.Attached) {
 
 	fmt.Println("Core Has Successfully Connected to Throne!")
 	rpc.Serve(conn, debug)
+	mqbrowser.Release()
 	sysdns.Release()
 	log.Fatal("IPC connection dropped, exiting")
 }

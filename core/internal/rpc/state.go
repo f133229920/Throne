@@ -33,6 +33,7 @@ var extraProcess *process.Process
 
 var stopEgressForwardingWatch func()
 var stopMQSteering func()
+var stopMQBrowser func()
 
 var errInstanceNotRunning = errors.New("Instance is not running")
 
