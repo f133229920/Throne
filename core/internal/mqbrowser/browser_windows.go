@@ -9,6 +9,7 @@ import (
     "log"
     "net"
     "net/http"
+    "runtime"
     "sync"
     "time"
     "unsafe"
@@ -40,7 +41,7 @@ var (
 
 type connOption struct {
     option uint32
-    value [2]uintptr
+    value uint64
 }
 
 type connOptions struct {
@@ -75,14 +76,14 @@ func querySettings() (proxySettings, error) {
         size:=list.size
         ok,_,err:=queryOption.Call(0,optionPerConnection,uintptr(unsafe.Pointer(&list)),uintptr(unsafe.Pointer(&size)))
         if ok==0 {
-            if opts[1].value[0]!=0 { globalFree.Call(opts[1].value[0]) }
+            if opts[1].value!=0 { globalFree.Call(uintptr(opts[1].value)) }
             if flag==connFlags { return proxySettings{}, fmt.Errorf("InternetQueryOption: %w",err) }
             continue
         }
-        result:=proxySettings{Flags:uint32(opts[0].value[0])}
-        if opts[1].value[0]!=0 {
-            result.URL=windows.UTF16PtrToString((*uint16)(unsafe.Pointer(opts[1].value[0])))
-            globalFree.Call(opts[1].value[0])
+        result:=proxySettings{Flags:uint32(opts[0].value)}
+        if opts[1].value!=0 {
+            result.URL=windows.UTF16PtrToString((*uint16)(unsafe.Pointer(uintptr(opts[1].value))))
+            globalFree.Call(uintptr(opts[1].value))
         }
         return result,nil
     }
@@ -92,10 +93,12 @@ func querySettings() (proxySettings, error) {
 func writeSettings(s proxySettings) error {
     value,err:=windows.UTF16PtrFromString(s.URL)
     if err!=nil { return err }
-    opts:=[]connOption{{option:connFlags,value:[2]uintptr{uintptr(s.Flags)}},{option:connAutoURL,value:[2]uintptr{uintptr(unsafe.Pointer(value))}}}
+    opts:=[]connOption{{option:connFlags,value:uint64(s.Flags)},{option:connAutoURL,value:uint64(uintptr(unsafe.Pointer(value)))}}
     list:=connOptions{count:uint32(len(opts)),options:&opts[0]}
     list.size=uint32(unsafe.Sizeof(list))
     ok,_,callErr:=setOption.Call(0,optionPerConnection,uintptr(unsafe.Pointer(&list)),uintptr(list.size))
+    runtime.KeepAlive(value)
+    runtime.KeepAlive(opts)
     if ok==0 { return fmt.Errorf("InternetSetOption: %w",callErr) }
     for _, option:=range []uintptr{39,95,37} { setOption.Call(0,option,0,0) }
     return nil
